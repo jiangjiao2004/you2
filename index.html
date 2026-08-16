@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#8edcf0" />
+    <title>Skygrove Sentinels</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main id="app">
+      <canvas id="game-canvas" aria-label="Skygrove Sentinels 3D game"></canvas>
+
+      <div id="ui-root">
+        <section id="menu-layer" class="layer">
+          <img class="menu-art" src="./assets/cover.jpg" alt="" onerror="this.onerror=null; this.src='./assets/cover-art.png';" />
+          <div class="menu-veil"></div>
+
+          <div class="cover-logo" aria-label="Skygrove Sentinels">
+            <span>SKYGROVE</span>
+            <strong>SENTINELS</strong>
+          </div>
+
+          <nav class="cover-side-menu" aria-label="功能菜单">
+            <button class="cover-nav-button" type="button" data-cover-action="settings">
+              <span class="cover-nav-icon settings-nav-icon" aria-hidden="true"></span>
+              <span>设置</span>
+            </button>
+            <button class="cover-nav-button" type="button" data-cover-action="quests">
+              <span class="cover-nav-icon quests-nav-icon" aria-hidden="true"></span>
+              <span>过关记录</span>
+            </button>
+          </nav>
+
+          <div class="cover-resources" aria-label="资源栏">
+            <button class="resource-pill" type="button" data-cover-action="gold">
+              <span class="resource-dot gold-dot" aria-hidden="true"></span>
+              <strong>12,840</strong>
+            </button>
+            <button class="resource-pill" type="button" data-cover-action="gems">
+              <span class="resource-dot gem-dot" aria-hidden="true"></span>
+              <strong>640</strong>
+            </button>
+            <button class="resource-pill" type="button" data-cover-action="hearts">
+              <span class="resource-dot heart-dot" aria-hidden="true"></span>
+              <strong>5</strong>
+            </button>
+          </div>
+
+          <div class="menu-copy">
+            <div class="cover-play-actions">
+              <button id="start-button" class="command-button primary-button" type="button">
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="m8 5 11 7-11 7Z"></path>
+                </svg>
+                <span>新开始游戏</span>
+              </button>
+              <button id="continue-button" class="command-button cover-continue-button" type="button">
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M5 12h12"></path>
+                  <path d="m13 6 6 6-6 6"></path>
+                </svg>
+                <span>继续游戏</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="cover-icon-dock" aria-label="快捷入口">
+            <button class="dock-button" type="button" data-cover-action="collection">
+              <span class="dock-icon collection-icon" aria-hidden="true"></span>
+              <span>怪物图志</span>
+            </button>
+            <button class="dock-button" type="button" data-cover-action="shop">
+              <span class="dock-icon shop-icon" aria-hidden="true"></span>
+              <span>商店</span>
+            </button>
+            <button id="menu-sound-button" class="icon-button" type="button" title="声音" aria-label="声音">
+              <svg class="sound-on" aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M11 5 6 9H2v6h4l5 4Z"></path>
+                <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+                <path d="M18 5.5a9 9 0 0 1 0 13"></path>
+              </svg>
+              <svg class="sound-off" aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M11 5 6 9H2v6h4l5 4Z"></path>
+                <path d="m16 9 5 5"></path>
+                <path d="m21 9-5 5"></path>
+              </svg>
+              <span class="volume-label" data-volume-label>100%</span>
+            </button>
+            <button id="menu-fullscreen-button" class="icon-button" type="button" title="全屏" aria-label="全屏">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M8 3H3v5"></path>
+                <path d="m3 3 6 6"></path>
+                <path d="M16 3h5v5"></path>
+                <path d="m21 3-6 6"></path>
+                <path d="M8 21H3v-5"></path>
+                <path d="m3 21 6-6"></path>
+                <path d="M16 21h5v-5"></path>
+                <path d="m21 21-6-6"></path>
+              </svg>
+            </button>
+          </div>
+          <div class="menu-record">
+            <span>最佳</span>
+            <strong id="best-record">00:00</strong>
+          </div>
+        </section>
+
+        <section id="quests-panel" class="layer cover-panel-layer hidden" data-cover-panel="quests">
+          <div class="cover-panel-shell">
+            <button class="cover-panel-close icon-button" type="button" data-close-cover-panel aria-label="关闭">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="m6 6 12 12"></path>
+                <path d="m18 6-12 12"></path>
+              </svg>
+            </button>
+            <p class="modal-kicker">STAGE RECORD</p>
+            <h2>过关记录</h2>
+            <div class="quest-list">
+              <article class="quest-item is-complete">
+                <span class="quest-status">已通关</span>
+                <strong>第 1 关：林地入口</strong>
+                <p>清空全部怪物后开启下一关入口。</p>
+              </article>
+              <article class="quest-item is-active">
+                <span class="quest-status">当前</span>
+                <strong>第 2 关：青石岔路</strong>
+                <p>记录当前关卡进度，仅做界面展示。</p>
+              </article>
+              <article class="quest-item is-locked">
+                <span class="quest-status">未解锁</span>
+                <strong>第 3 关：月光坡地</strong>
+                <p>进入下一关后继续累积过关记录。</p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section id="collection-panel" class="layer cover-panel-layer hidden" data-cover-panel="collection">
+          <div class="cover-panel-shell">
+            <button class="cover-panel-close icon-button" type="button" data-close-cover-panel aria-label="关闭">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="m6 6 12 12"></path>
+                <path d="m18 6-12 12"></path>
+              </svg>
+            </button>
+            <p class="modal-kicker">BESTIARY</p>
+            <h2>怪物图志</h2>
+            <div class="bestiary-grid">
+              <article class="bestiary-card">
+                <span class="bestiary-avatar slime-avatar" aria-hidden="true"></span>
+                <strong>青草史莱姆</strong>
+                <p>普通敌人</p>
+              </article>
+              <article class="bestiary-card">
+                <span class="bestiary-avatar mushroom-avatar" aria-hidden="true"></span>
+                <strong>红伞菇怪</strong>
+                <p>远程敌人</p>
+              </article>
+              <article class="bestiary-card">
+                <span class="bestiary-avatar beetle-avatar" aria-hidden="true"></span>
+                <strong>甲壳冲锋虫</strong>
+                <p>突进敌人</p>
+              </article>
+              <article class="bestiary-card">
+                <span class="bestiary-avatar golem-avatar" aria-hidden="true"></span>
+                <strong>苔石守卫</strong>
+                <p>精英敌人</p>
+              </article>
+              <article class="bestiary-card">
+                <span class="bestiary-avatar boss-avatar" aria-hidden="true"></span>
+                <strong>林地哨兵</strong>
+                <p>阶段 Boss</p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section id="shop-panel" class="layer cover-panel-layer hidden" data-cover-panel="shop">
+          <div class="cover-panel-shell">
+            <button class="cover-panel-close icon-button" type="button" data-close-cover-panel aria-label="关闭">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="m6 6 12 12"></path>
+                <path d="m18 6-12 12"></path>
+              </svg>
+            </button>
+            <p class="modal-kicker">SHOP PREVIEW</p>
+            <h2>商店</h2>
+            <div class="shop-grid">
+              <article class="shop-card">
+                <span class="shop-item-icon potion-shop-icon" aria-hidden="true"></span>
+                <strong>活力药水</strong>
+                <p>占位商品，不触发购买。</p>
+                <button class="shop-preview-button" type="button" disabled>仅展示</button>
+              </article>
+              <article class="shop-card">
+                <span class="shop-item-icon gem-shop-icon" aria-hidden="true"></span>
+                <strong>蓝晶礼包</strong>
+                <p>占位商品，不扣除金币。</p>
+                <button class="shop-preview-button" type="button" disabled>仅展示</button>
+              </article>
+              <article class="shop-card">
+                <span class="shop-item-icon chest-shop-icon" aria-hidden="true"></span>
+                <strong>森林宝箱</strong>
+                <p>占位商品，不写入存档。</p>
+                <button class="shop-preview-button" type="button" disabled>仅展示</button>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section id="hud-layer" class="layer hidden" aria-live="polite">
+          <div class="hud-top">
+            <div class="status-stack">
+              <div class="status-line health-line">
+                <div class="status-icon health-icon" aria-hidden="true"></div>
+                <div class="meter-shell">
+                  <div id="health-fill" class="meter-fill health-fill"></div>
+                </div>
+                <strong id="health-value">100</strong>
+              </div>
+              <div class="status-line shield-line">
+                <div class="status-icon shield-icon" aria-hidden="true"></div>
+                <div class="meter-shell">
+                  <div id="shield-fill" class="meter-fill shield-fill"></div>
+                </div>
+                <strong id="shield-value">30</strong>
+              </div>
+            </div>
+
+            <div class="run-stats">
+              <div class="run-stat">
+                <span>关卡</span>
+                <strong id="stage-value">1</strong>
+              </div>
+              <div class="run-stat">
+                <span>LV</span>
+                <strong id="level-value">1</strong>
+              </div>
+              <div class="run-stat">
+                <span>击破</span>
+                <strong id="kill-value">0</strong>
+              </div>
+              <div class="run-stat">
+                <span>时间</span>
+                <strong id="time-value">00:00</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="hud-tools">
+            <button id="hud-home-button" class="icon-button" type="button" title="返回首页" aria-label="返回首页">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M3 11 12 4l9 7"></path>
+                <path d="M5 10v10h14V10"></path>
+                <path d="M9 20v-6h6v6"></path>
+              </svg>
+            </button>
+            <button id="pause-button" class="icon-button" type="button" title="暂停" aria-label="暂停">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M8 5v14"></path>
+                <path d="M16 5v14"></path>
+              </svg>
+            </button>
+            <button id="hud-sound-button" class="icon-button" type="button" title="声音" aria-label="声音">
+              <svg class="sound-on" aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M11 5 6 9H2v6h4l5 4Z"></path>
+                <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+                <path d="M18 5.5a9 9 0 0 1 0 13"></path>
+              </svg>
+              <svg class="sound-off" aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M11 5 6 9H2v6h4l5 4Z"></path>
+                <path d="m16 9 5 5"></path>
+                <path d="m21 9-5 5"></path>
+              </svg>
+              <span class="volume-label" data-volume-label>100%</span>
+            </button>
+            <button id="hud-fullscreen-button" class="icon-button" type="button" title="全屏" aria-label="全屏">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M8 3H3v5"></path>
+                <path d="m3 3 6 6"></path>
+                <path d="M16 3h5v5"></path>
+                <path d="m21 3-6 6"></path>
+                <path d="M8 21H3v-5"></path>
+                <path d="m3 21 6-6"></path>
+                <path d="M16 21h5v-5"></path>
+                <path d="m21 21-6-6"></path>
+              </svg>
+            </button>
+          </div>
+
+          <div id="boss-meter" class="boss-meter hidden">
+            <div class="boss-meter-label">SENTINEL</div>
+            <div class="boss-meter-shell">
+              <div id="boss-fill" class="boss-meter-fill"></div>
+            </div>
+          </div>
+
+          <div id="portal-hint" class="portal-hint hidden" role="status" aria-live="polite">
+            <span class="portal-hint-orb" aria-hidden="true"></span>
+            <span class="portal-hint-copy">
+              <strong id="portal-hint-title">下一关入口已出现</strong>
+              <small id="portal-hint-message">走到蓝色光圈进入下一关</small>
+            </span>
+          </div>
+
+          <div class="xp-panel">
+            <div class="xp-meta">
+              <span>XP</span>
+              <strong id="xp-value">0 / 20</strong>
+            </div>
+            <div class="xp-shell">
+              <div id="xp-fill" class="xp-fill"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="upgrade-layer" class="layer modal-layer hidden">
+          <img class="modal-art" src="./assets/concept.jpg" alt="" onerror="this.onerror=null; this.src='./assets/concept-sheet.png';" />
+          <div class="modal-veil"></div>
+          <div class="upgrade-shell">
+            <p id="upgrade-kicker" class="modal-kicker">LEVEL UP / 已通关</p>
+            <h2 id="upgrade-title">选择升级</h2>
+            <p id="upgrade-context" class="upgrade-context">选择一个增益继续冒险</p>
+            <div id="upgrade-cards" class="upgrade-cards"></div>
+          </div>
+        </section>
+
+        <section id="pause-layer" class="layer modal-layer hidden">
+          <div class="pause-shell">
+            <p class="modal-kicker">SYSTEM HOLD</p>
+            <h2>暂停</h2>
+            <div class="modal-actions pause-actions">
+              <button id="resume-button" class="command-button primary-button" type="button">
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="m8 5 11 7-11 7Z"></path>
+                </svg>
+                <span>继续</span>
+              </button>
+              <button id="restart-button" class="command-button secondary-button" type="button">
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M3 12a9 9 0 1 0 3-6.7"></path>
+                  <path d="M3 4v6h6"></path>
+                </svg>
+                <span>重开</span>
+              </button>
+              <button id="home-button" class="command-button tertiary-button home-action-button" type="button">
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M3 11 12 4l9 7"></path>
+                  <path d="M5 10v10h14V10"></path>
+                  <path d="M9 20v-6h6v6"></path>
+                </svg>
+                <span>返回首页</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section id="gameover-layer" class="layer modal-layer hidden">
+          <img class="modal-art gameover-art" src="./assets/title.jpg" alt="" onerror="this.onerror=null; this.src='./assets/title-art.png';" />
+          <div class="modal-veil"></div>
+          <div class="gameover-shell">
+            <p class="modal-kicker">RUN COMPLETE</p>
+            <h2>系统失稳</h2>
+            <div class="result-row">
+              <div class="result-item">
+                <span>时间</span>
+                <strong id="result-time">00:00</strong>
+              </div>
+              <div class="result-item">
+                <span>等级</span>
+                <strong id="result-level">1</strong>
+              </div>
+              <div class="result-item">
+                <span>关卡</span>
+                <strong id="result-stage">1</strong>
+              </div>
+              <div class="result-item">
+                <span>击破</span>
+                <strong id="result-kills">0</strong>
+              </div>
+            </div>
+            <div class="modal-actions gameover-actions">
+              <button id="retry-button" class="command-button primary-button" type="button">
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M3 12a9 9 0 1 0 3-6.7"></path>
+                  <path d="M3 4v6h6"></path>
+                </svg>
+                <span>再次出击</span>
+              </button>
+              <button id="gameover-home-button" class="command-button tertiary-button" type="button">
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M3 11 12 4l9 7"></path>
+                  <path d="M5 10v10h14V10"></path>
+                  <path d="M9 20v-6h6v6"></path>
+                </svg>
+                <span>返回首页</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <div id="toast-layer" aria-live="polite"></div>
+      </div>
+    </main>
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
